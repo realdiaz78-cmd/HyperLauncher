@@ -28,6 +28,7 @@ jobs:
         run: |
           set -e
           SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses > /dev/null || true
 
           ANDROID_JAR="$SDK_ROOT/platforms/android-30/android.jar"
           if [ ! -f "$ANDROID_JAR" ]; then

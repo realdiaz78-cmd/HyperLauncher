@@ -70,3 +70,4 @@ jobs:
         with:
           name: HyperLauncher-apk
           path: build/HyperLauncher-signed.apk
+

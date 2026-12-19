@@ -18,17 +18,34 @@ jobs:
 
       - uses: android-actions/setup-android@v3
         with:
-          packages: |
-            platforms;android-30
-            build-tools;30.0.3
-            platform-tools
           accept-android-sdk-licenses: true
 
       - name: Build APK with SDK tools
         run: |
           set -e
-          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
-          yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses > /dev/null || true
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+
+          SDKMANAGER=""
+          for candidate in \
+            "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "$SDK_ROOT/cmdline-tools/bin/sdkmanager"
+          do
+            if [ -x "$candidate" ]; then
+              SDKMANAGER="$candidate"
+              break
+            fi
+          done
+          if [ -z "$SDKMANAGER" ] && [ -d "$SDK_ROOT/cmdline-tools" ]; then
+            SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)
+          fi
+
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null || true
+            yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" \
+              "platform-tools" \
+              "platforms;android-30" \
+              "build-tools;30.0.3" > /dev/null || true
+          fi
 
           ANDROID_JAR="$SDK_ROOT/platforms/android-30/android.jar"
           if [ ! -f "$ANDROID_JAR" ]; then
@@ -71,4 +88,3 @@ jobs:
         with:
           name: HyperLauncher-apk
           path: build/HyperLauncher-signed.apk
-

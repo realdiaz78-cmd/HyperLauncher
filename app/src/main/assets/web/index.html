@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Win11 in HTML</title>
   <style>
     * {
@@ -3471,6 +3471,15 @@
 
   <!-- Gestor de Ventanas, Widgets Board, Tray Chevron Menu, Quick Settings, App Nativa de Ajustes e Iframes -->
   <script>
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     const WALLPAPERS = [
       { id: "default", name: "Clásico (Windows 11)", src: "public/img/wallpaper/default/img0.jpg" },
       { id: "dark", name: "Oscuro (Dark Theme)", src: "public/img/wallpaper/dark/dark-theme.jpg" },
@@ -3746,7 +3755,7 @@
                 type="text"
                 maxlength="32"
                 placeholder="Ej: PC-GAMER o WIN11-PC"
-                value="${oobePcNameDraft.replace(/"/g, "&quot;")}"
+                value="${escapeHtml(oobePcNameDraft)}"
               >
             </div>
             <div class="oobe-right-art">
@@ -3766,7 +3775,7 @@
         if (oobeStep === 2) {
           const optionsHtml = ALL_COUNTRIES.map((country) => {
             const sel = country === oobeRegionDraft ? "selected" : "";
-            return `<option value="${country.replace(/"/g, "&quot;")}" ${sel}>${country}</option>`;
+            return `<option value="${escapeHtml(country)}" ${sel}>${escapeHtml(country)}</option>`;
           }).join("");
 
           oobeStepContent.innerHTML = `
@@ -3789,7 +3798,7 @@
         if (oobeStep === 3) {
           const langOptionsHtml = ALL_LANGUAGES.map((lang) => {
             const sel = lang === oobeLangDraft ? "selected" : "";
-            return `<option value="${lang.replace(/"/g, "&quot;")}" ${sel}>${lang}</option>`;
+            return `<option value="${escapeHtml(lang)}" ${sel}>${escapeHtml(lang)}</option>`;
           }).join("");
 
           oobeStepContent.innerHTML = `
@@ -4362,8 +4371,8 @@
           <div class="settings-profile">
             <img src="public/img/apps/settings/defAccount.png" alt="Usuario">
             <div class="settings-profile-meta">
-              <span class="settings-profile-name">${activeIdentity}</span>
-              <span class="settings-profile-sub">${settingsState.accountRole}</span>
+              <span class="settings-profile-name">${escapeHtml(activeIdentity)}</span>
+              <span class="settings-profile-sub">${escapeHtml(settingsState.accountRole)}</span>
             </div>
           </div>
         `;
@@ -4372,7 +4381,7 @@
           const btn = document.createElement("button");
           btn.className = "settings-nav-btn" + (sec.id === activeSettingsSection ? " active" : "");
           btn.type = "button";
-          btn.innerHTML = `<img src="${sec.icon}" alt="${sec.label}"><span>${sec.label}</span>`;
+          btn.innerHTML = `<img src="${escapeHtml(sec.icon)}" alt="${escapeHtml(sec.label)}"><span>${escapeHtml(sec.label)}</span>`;
           btn.addEventListener("click", () => {
             activeSettingsSection = sec.id;
             renderSettingsBody(containerEl);
@@ -4386,16 +4395,16 @@
           const cardsHtml = WALLPAPERS.map((wp) => {
             const isSelected = wp.src === currentWp.src;
             return `
-              <button class="wallpaper-card ${isSelected ? "active" : ""}" type="button" data-wp-src="${wp.src}">
-                <div class="wallpaper-thumb" style="background-image: url('${wp.src}')"></div>
-                <div class="wallpaper-caption">${wp.name}</div>
+              <button class="wallpaper-card ${isSelected ? "active" : ""}" type="button" data-wp-src="${escapeHtml(wp.src)}">
+                <div class="wallpaper-thumb" style="background-image: url('${escapeHtml(wp.src)}')"></div>
+                <div class="wallpaper-caption">${escapeHtml(wp.name)}</div>
               </button>
             `;
           }).join("");
 
           contentEl.innerHTML = `
-            <div class="settings-title">${activeSec.label}</div>
-            <div class="settings-subtitle">${activeSec.subtitle}</div>
+            <div class="settings-title">${escapeHtml(activeSec.label)}</div>
+            <div class="settings-subtitle">${escapeHtml(activeSec.subtitle)}</div>
 
             <div class="settings-card-list" style="margin-bottom: 14px;">
               <div class="settings-row-card">
@@ -4415,11 +4424,11 @@
             </div>
 
             <div class="settings-preview-box">
-              <div class="settings-current-thumb" style="background-image: url('${currentWp.src}')"></div>
+              <div class="settings-current-thumb" style="background-image: url('${escapeHtml(currentWp.src)}')"></div>
               <div class="settings-preview-info">
                 <span class="settings-preview-label">FONDO ACTUAL</span>
-                <span class="settings-preview-name">${currentWp.name}</span>
-                <span class="settings-preview-path">${currentWp.src}</span>
+                <span class="settings-preview-name">${escapeHtml(currentWp.name)}</span>
+                <span class="settings-preview-path">${escapeHtml(currentWp.src)}</span>
               </div>
             </div>
 
@@ -4449,15 +4458,15 @@
 
         if (activeSec.id === "system") {
           contentEl.innerHTML = `
-            <div class="settings-title">${activeSec.label}</div>
-            <div class="settings-subtitle">${activeSec.subtitle}</div>
+            <div class="settings-title">${escapeHtml(activeSec.label)}</div>
+            <div class="settings-subtitle">${escapeHtml(activeSec.subtitle)}</div>
             <div class="settings-card-list">
               <div class="settings-row-card">
                 <div class="settings-row-meta">
                   <span class="settings-row-title">Nombre del dispositivo</span>
                   <span class="settings-row-desc">Configurado en el asistente inicial</span>
                 </div>
-                <span class="settings-preview-name">${activeIdentity}</span>
+                <span class="settings-preview-name">${escapeHtml(activeIdentity)}</span>
               </div>
               <div class="settings-row-card">
                 <div class="settings-row-meta">
@@ -4512,13 +4521,13 @@
 
         if (activeSec.id === "bluetooth") {
           contentEl.innerHTML = `
-            <div class="settings-title">${activeSec.label}</div>
-            <div class="settings-subtitle">${activeSec.subtitle}</div>
+            <div class="settings-title">${escapeHtml(activeSec.label)}</div>
+            <div class="settings-subtitle">${escapeHtml(activeSec.subtitle)}</div>
             <div class="settings-card-list">
               <div class="settings-row-card">
                 <div class="settings-row-meta">
                   <span class="settings-row-title">Bluetooth</span>
-                  <span class="settings-row-desc">${settingsState.bluetoothScanMsg}</span>
+                  <span class="settings-row-desc">${escapeHtml(settingsState.bluetoothScanMsg)}</span>
                 </div>
                 <div id="set-bt-wrap">${toggleHtml(settingsState.bluetoothOn)}</div>
               </div>
@@ -4555,10 +4564,10 @@
             return `
               <div class="settings-row-card">
                 <div class="settings-row-meta">
-                  <span class="settings-row-title">${ssid}</span>
+                  <span class="settings-row-title">${escapeHtml(ssid)}</span>
                   <span class="settings-row-desc">${isConn ? "Conectada, segura" : "Disponible"}</span>
                 </div>
-                <button class="settings-action-btn ${isConn ? "primary" : ""}" type="button" data-ssid="${ssid}">
+                <button class="settings-action-btn ${isConn ? "primary" : ""}" type="button" data-ssid="${escapeHtml(ssid)}">
                   ${isConn ? "Conectada" : "Conectar"}
                 </button>
               </div>
@@ -4566,13 +4575,13 @@
           }).join("");
 
           contentEl.innerHTML = `
-            <div class="settings-title">${activeSec.label}</div>
-            <div class="settings-subtitle">${activeSec.subtitle}</div>
+            <div class="settings-title">${escapeHtml(activeSec.label)}</div>
+            <div class="settings-subtitle">${escapeHtml(activeSec.subtitle)}</div>
             <div class="settings-card-list">
               <div class="settings-row-card">
                 <div class="settings-row-meta">
                   <span class="settings-row-title">Wi-Fi</span>
-                  <span class="settings-row-desc">${settingsState.wifiOn && !settingsState.airplaneMode ? "Red: " + settingsState.connectedWifi : "Desconectado"}</span>
+                  <span class="settings-row-desc">${settingsState.wifiOn && !settingsState.airplaneMode ? "Red: " + escapeHtml(settingsState.connectedWifi) : "Desconectado"}</span>
                 </div>
                 <div id="set-wifi-wrap">${toggleHtml(settingsState.wifiOn)}</div>
               </div>
@@ -4613,16 +4622,16 @@
           const appRows = APPS_REGISTRY.filter((a) => a.id !== "settings").map((a) => `
             <div class="settings-row-card">
               <div class="settings-row-meta">
-                <span class="settings-row-title">${a.name}</span>
-                <span class="settings-row-desc">${a.src || "Aplicación del sistema"}</span>
+                <span class="settings-row-title">${escapeHtml(a.name)}</span>
+                <span class="settings-row-desc">${escapeHtml(a.src || "Aplicación del sistema")}</span>
               </div>
-              <button class="settings-action-btn" type="button" data-launch-app="${a.id}">Abrir</button>
+              <button class="settings-action-btn" type="button" data-launch-app="${escapeHtml(a.id)}">Abrir</button>
             </div>
           `).join("");
 
           contentEl.innerHTML = `
-            <div class="settings-title">${activeSec.label}</div>
-            <div class="settings-subtitle">${activeSec.subtitle} (${APPS_REGISTRY.length} apps)</div>
+            <div class="settings-title">${escapeHtml(activeSec.label)}</div>
+            <div class="settings-subtitle">${escapeHtml(activeSec.subtitle)} (${APPS_REGISTRY.length} apps)</div>
             <div class="settings-card-list">${appRows}</div>
           `;
 
@@ -4638,8 +4647,8 @@
 
         if (activeSec.id === "accounts") {
           contentEl.innerHTML = `
-            <div class="settings-title">${activeSec.label}</div>
-            <div class="settings-subtitle">${activeSec.subtitle}</div>
+            <div class="settings-title">${escapeHtml(activeSec.label)}</div>
+            <div class="settings-subtitle">${escapeHtml(activeSec.subtitle)}</div>
             <div class="settings-card-list">
               <div class="settings-row-card">
                 <div class="settings-row-meta">
@@ -4647,7 +4656,7 @@
                   <span class="settings-row-desc">Se muestra en Ajustes y en el Menú de Inicio</span>
                 </div>
                 <div class="settings-range-wrap">
-                  <input id="set-username-input" class="settings-text-input" type="text" value="${activeIdentity}">
+                  <input id="set-username-input" class="settings-text-input" type="text" value="${escapeHtml(activeIdentity)}">
                   <button id="set-username-save" class="settings-action-btn primary" type="button">Guardar</button>
                 </div>
               </div>
@@ -4693,20 +4702,20 @@
           });
 
           contentEl.innerHTML = `
-            <div class="settings-title">${activeSec.label}</div>
-            <div class="settings-subtitle">${activeSec.subtitle}</div>
+            <div class="settings-title">${escapeHtml(activeSec.label)}</div>
+            <div class="settings-subtitle">${escapeHtml(activeSec.subtitle)}</div>
             <div class="settings-card-list">
               <div class="settings-row-card">
                 <div class="settings-row-meta">
                   <span class="settings-row-title">Fecha y hora actuales</span>
-                  <span class="settings-row-desc">${nowStr}</span>
+                  <span class="settings-row-desc">${escapeHtml(nowStr)}</span>
                 </div>
                 <span class="settings-preview-label">SINCRONIZADO</span>
               </div>
               <div class="settings-row-card">
                 <div class="settings-row-meta">
                   <span class="settings-row-title">Región y teclado inicial</span>
-                  <span class="settings-row-desc">${settingsState.region} · ${settingsState.keyboardLang}</span>
+                  <span class="settings-row-desc">${escapeHtml(settingsState.region)} · ${escapeHtml(settingsState.keyboardLang)}</span>
                 </div>
               </div>
               <div class="settings-row-card">
@@ -4745,8 +4754,8 @@
 
         if (activeSec.id === "gaming") {
           contentEl.innerHTML = `
-            <div class="settings-title">${activeSec.label}</div>
-            <div class="settings-subtitle">${activeSec.subtitle}</div>
+            <div class="settings-title">${escapeHtml(activeSec.label)}</div>
+            <div class="settings-subtitle">${escapeHtml(activeSec.subtitle)}</div>
             <div class="settings-card-list">
               <div class="settings-row-card">
                 <div class="settings-row-meta">
@@ -4778,8 +4787,8 @@
 
         if (activeSec.id === "accessibility") {
           contentEl.innerHTML = `
-            <div class="settings-title">${activeSec.label}</div>
-            <div class="settings-subtitle">${activeSec.subtitle}</div>
+            <div class="settings-title">${escapeHtml(activeSec.label)}</div>
+            <div class="settings-subtitle">${escapeHtml(activeSec.subtitle)}</div>
             <div class="settings-card-list">
               <div class="settings-row-card">
                 <div class="settings-row-meta">
@@ -4814,8 +4823,8 @@
 
         if (activeSec.id === "privacy") {
           contentEl.innerHTML = `
-            <div class="settings-title">${activeSec.label}</div>
-            <div class="settings-subtitle">${activeSec.subtitle}</div>
+            <div class="settings-title">${escapeHtml(activeSec.label)}</div>
+            <div class="settings-subtitle">${escapeHtml(activeSec.subtitle)}</div>
             <div class="settings-card-list">
               <div class="settings-row-card">
                 <div class="settings-row-meta">
@@ -4846,13 +4855,13 @@
         }
 
         contentEl.innerHTML = `
-          <div class="settings-title">${activeSec.label}</div>
-          <div class="settings-subtitle">${activeSec.subtitle}</div>
+          <div class="settings-title">${escapeHtml(activeSec.label)}</div>
+          <div class="settings-subtitle">${escapeHtml(activeSec.subtitle)}</div>
           <div class="settings-card-list">
             <div class="settings-row-card">
               <div class="settings-row-meta">
                 <span class="settings-row-title">Estado de actualizaciones</span>
-                <span class="settings-row-desc">${settingsState.updateStatus}</span>
+                <span class="settings-row-desc">${escapeHtml(settingsState.updateStatus)}</span>
               </div>
               <button id="set-check-updates" class="settings-action-btn primary" type="button">Buscar actualizaciones</button>
             </div>
@@ -5193,7 +5202,7 @@
               if (!app) return;
               const card = document.createElement("div");
               card.className = "task-view-win-card";
-              card.innerHTML = `<img src="${app.icon}" alt="${app.name}"><span>${app.name}</span>`;
+              card.innerHTML = `<img src="${escapeHtml(app.icon)}" alt="${escapeHtml(app.name)}"><span>${escapeHtml(app.name)}</span>`;
               card.addEventListener("click", () => {
                 closeSystemPanels();
                 winEl.classList.remove("minimized");
@@ -5266,10 +5275,14 @@
         btn = document.createElement("button");
         btn.className = "taskbar-btn dynamic-app-btn";
         btn.dataset.openApp = app.id;
+        btn.dataset.win11Bound = "1";
         btn.title = app.name;
         btn.setAttribute("aria-label", app.name);
-        btn.innerHTML = `<img src="${app.icon}" alt="${app.name}" onerror="this.src='${app.fallbackIcon || "public/img/taskbar/home.png"}'">`;
-        btn.addEventListener("click", () => toggleOrOpenApp(app.id));
+        btn.innerHTML = `<img src="${escapeHtml(app.icon)}" alt="${escapeHtml(app.name)}" onerror="this.src='${escapeHtml(app.fallbackIcon || "public/img/taskbar/home.png")}'">`;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleOrOpenApp(app.id);
+        });
         taskbarCenter.appendChild(btn);
         return btn;
       }
@@ -5299,8 +5312,8 @@
         winEl.innerHTML = `
           <div class="window-titlebar">
             <div class="window-title-group">
-              <img class="window-title-icon" src="${app.icon}" alt="${app.name}" onerror="this.src='${app.fallbackIcon || "public/img/taskbar/home.png"}'">
-              <span class="window-title-text">${app.name}</span>
+              <img class="window-title-icon" src="${escapeHtml(app.icon)}" alt="${escapeHtml(app.name)}" onerror="this.src='${escapeHtml(app.fallbackIcon || "public/img/taskbar/home.png")}'">
+              <span class="window-title-text">${escapeHtml(app.name)}</span>
             </div>
             <div class="window-controls">
               <button class="window-ctrl-btn min-btn" type="button" title="Minimizar">—</button>
@@ -5382,7 +5395,7 @@
           const item = document.createElement("button");
           item.className = "start-app-item";
           item.type = "button";
-          item.innerHTML = `<img src="${app.icon}" alt="${app.name}" onerror="this.src='${app.fallbackIcon || "public/img/taskbar/home.png"}'"><span>${app.name}</span>`;
+          item.innerHTML = `<img src="${escapeHtml(app.icon)}" alt="${escapeHtml(app.name)}" onerror="this.src='${escapeHtml(app.fallbackIcon || "public/img/taskbar/home.png")}'"><span>${escapeHtml(app.name)}</span>`;
           item.addEventListener("click", () => openAppWindow(app.id));
           startPinnedGrid.appendChild(item);
         });
@@ -5394,7 +5407,7 @@
           const row = document.createElement("button");
           row.className = "start-all-app-row";
           row.type = "button";
-          row.innerHTML = `<img src="${app.icon}" alt="${app.name}" onerror="this.src='${app.fallbackIcon || "public/img/taskbar/home.png"}'"><span>${app.name}</span>`;
+          row.innerHTML = `<img src="${escapeHtml(app.icon)}" alt="${escapeHtml(app.name)}" onerror="this.src='${escapeHtml(app.fallbackIcon || "public/img/taskbar/home.png")}'"><span>${escapeHtml(app.name)}</span>`;
           row.addEventListener("click", () => openAppWindow(app.id));
           startAllAppsList.appendChild(row);
         });
@@ -5427,9 +5440,9 @@
           item.className = "search-result-item";
           item.type = "button";
           item.innerHTML = `
-            <img src="${app.icon}" alt="${app.name}" onerror="this.src='${app.fallbackIcon || "public/img/taskbar/home.png"}'">
+            <img src="${escapeHtml(app.icon)}" alt="${escapeHtml(app.name)}" onerror="this.src='${escapeHtml(app.fallbackIcon || "public/img/taskbar/home.png")}'">
             <div class="search-result-text">
-              <span class="search-result-name">${app.name}</span>
+              <span class="search-result-name">${escapeHtml(app.name)}</span>
               <span class="search-result-type">Aplicación</span>
             </div>
           `;
@@ -5447,7 +5460,10 @@
       }
 
       document.querySelectorAll("[data-open-app]").forEach((el) => {
-        el.addEventListener("click", () => {
+        if (el.dataset.win11Bound === "1") return;
+        el.dataset.win11Bound = "1";
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
           const appId = el.dataset.openApp;
           if (el.classList.contains("taskbar-btn")) {
             toggleOrOpenApp(appId);
@@ -5471,6 +5487,6 @@
   <script src="src/components/start-menu/js/apagar-y-reiniciar.js"></script>
   <script src="src/components/search/js/boton-search-hace-algo.js"></script>
   <script src="src/components/task-view/js/boton-vista-de-tareas-hace-algo.js"></script>
-  <script src="js/apps.js" ></script>
+  <script src="js/apps.js"></script>
 </body>
 </html>
